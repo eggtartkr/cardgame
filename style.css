@@ -1,0 +1,594 @@
+/* ==========================================================
+   0. 기본 변수 (컬러/그림자/라운드값) - 표지 이미지의 파스텔 블루 톤 기준
+   ========================================================== */
+:root {
+  --bg-top: #eaf5ff;          /* 배경 그라데이션 상단 */
+  --bg-bottom: #cfe6fb;       /* 배경 그라데이션 하단 */
+  --blue: #3b7ae8;            /* 메인 포인트 블루 */
+  --blue-dark: #1f56c4;       /* 버튼/타이틀 진한 블루 */
+  --blue-light: #8cc0f7;      /* 보조 라이트 블루 */
+  --orange: #ff8a3d;          /* "확인" 포인트 오렌지 */
+  --purple: #8d7cf2;          /* 곰돌이 우주복 */
+  --purple-dark: #6b5be0;     /* 우주복 음영 */
+  --white: #ffffff;
+  --pink: #ffc3cf;            /* 볼터치 */
+  --gold: #ffd35c;            /* 벨트 버클 */
+  --navy-text: #1f3158;       /* 본문 텍스트 */
+  --card-line: #dfe9fb;
+  --danger: #ff6161;
+  --radius-xl: 30px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --shadow-soft: 0 10px 24px rgba(60, 96, 170, 0.18);
+  --shadow-btn: 0 6px 0 rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Jua', 'Apple SD Gothic Neo', sans-serif;
+  color: var(--navy-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #b9d4ef; /* 데스크탑에서 폰 프레임 바깥 배경 */
+}
+
+button { font-family: inherit; cursor: pointer; }
+a { text-decoration: none; }
+
+/* ==========================================================
+   1. 앱 프레임 (모바일 카드형 컨테이너 - 위아래 꽉 채우기 수정)
+   ========================================================== */
+#app {
+  position: relative;
+  width: 100%;
+  max-width: 430px; /* 가로폭은 모바일 가로 비율 유지를 위해 안전하게 유지 */
+  
+  /* 🌟 [수정] 위아래 여백을 완전히 없애고 꽉 채우는 설정 */
+  height: 100vh;      /* 무조건 브라우저 화면 세로 높이 100% 꽉 채우기 */
+  max-height: none;   /* 기존 932px 제한 해제 */
+  min-height: none;   /* 기존 640px 제한 해제 */
+  
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  box-shadow: none;   /* 주변 지저분한 그림자 테두리 제거 */
+}
+
+/* 🌟 [수정] PC/데스크톱 브라우저 환경에서도 라운드를 없애고 위아래를 꽉 채웁니다 */
+@media (min-width: 431px) {
+  #app { 
+    border-radius: 0px; /* 모서리 둥글기 완전히 제거 */
+    height: 100vh;      /* 900px 고정 대신 100% 꽉 채우기 */
+  }
+}
+
+/* 배경의 흐릿한 곰돌이/하트/튤립 패턴 (장식용, SVG data-uri 타일) */
+.bg-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.5;
+  pointer-events: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><circle cx="30" cy="34" r="13" fill="white"/><circle cx="19" cy="21" r="5.5" fill="white"/><circle cx="41" cy="21" r="5.5" fill="white"/><path d="M120 52 C110 42,98 42,98 28 C98 16,112 12,120 24 C128 12,142 16,142 28 C142 42,130 42,120 52 Z" fill="white"/><g transform="translate(40,118)"><ellipse cx="0" cy="-6" rx="7" ry="11" fill="white" transform="rotate(-20)"/><ellipse cx="0" cy="-6" rx="7" ry="11" fill="white" transform="rotate(20)"/><ellipse cx="0" cy="-10" rx="7" ry="9" fill="white"/><line x1="0" y1="0" x2="0" y2="20" stroke="white" stroke-width="3"/></g></svg>');
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* 뒤로가기 버튼 (장식 - 표지 우상단) */
+.btn-back {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--white);
+  color: var(--blue-dark);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================
+   2. 화면 전환 공통 (.screen / .active)
+   ========================================================== */
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.98);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  padding: 28px 22px;
+  overflow-y: auto; /* 초소형 화면에서 내용이 넘치면 화면 안에서 스크롤 */
+}
+
+.screen {
+  background-image: url('../images/background.png'); /* 내 배경 이미지 경로 */
+  background-size: cover;
+  background-position: center;
+}
+
+.screen.active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  z-index: 2;
+}
+
+/* ==========================================================
+   3. 화면 1. 시작 화면
+   ========================================================== */
+.title-wrap {
+  position: relative;
+  margin-top: 36px;
+  text-align: center;
+}
+
+.sparkle {
+  position: absolute;
+  top: -18px;
+  left: 6px;
+  font-size: 22px;
+  color: var(--blue-light);
+  animation: sparkle-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sparkle-pulse {
+  0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.6; }
+  50% { transform: scale(1.15) rotate(12deg); opacity: 1; }
+}
+
+.game-title {
+  font-family: 'Black Han Sans', 'Jua', sans-serif;
+  font-size: 28px;
+  line-height: 1.45;
+  margin: 0;
+  letter-spacing: -0.5px;
+  /* 또렷한 흰색 외곽선(4방향) + 아래쪽 컬러 그림자로 입체감 표현 */
+  text-shadow:
+    1.5px 0 #fff, -1.5px 0 #fff, 0 1.5px #fff, 0 -1.5px #fff,
+    1.5px 1.5px #fff, -1.5px -1.5px #fff, 1.5px -1.5px #fff, -1.5px 1.5px #fff,
+    0 5px 8px rgba(60, 96, 170, 0.25);
+}
+
+.game-title .t-blue { color: var(--blue-dark); }
+.game-title .t-orange { color: var(--orange); }
+
+/* 캐릭터 + 떠다니는 버블이 배치되는 무대 */
+.stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bubble {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: none;
+  background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.95), rgba(255,255,255,0.55) 45%, rgba(190,222,255,0.55) 100%);
+  box-shadow: 0 6px 16px rgba(60,96,170,0.18), inset 0 0 0 1px rgba(255,255,255,0.6);
+  color: var(--blue-dark);
+  font-size: 15px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(1px);
+}
+
+.bubble-1 { top: 6%; left: 2%; }
+.bubble-2 { top: 10%; right: 0%; }
+.bubble-3 { bottom: 18%; left: 0%; }
+
+.bubble-float { animation: float-bubble 4.5s ease-in-out infinite; }
+.bubble-2 { animation-delay: 0.6s; }
+.bubble-3 { animation-delay: 1.2s; }
+
+@keyframes float-bubble {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-14px); }
+}
+
+/* 곰돌이를 감싸는 우주 헬멧/유리구슬 */
+.bear-orb {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, rgba(255,255,255,0.85), rgba(220,238,255,0.35) 55%, rgba(190,222,255,0.25) 100%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.7), 0 14px 30px rgba(60,96,170,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orb-shine {
+  position: absolute;
+  top: 24px;
+  left: 38px;
+  width: 46px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  transform: rotate(-25deg);
+  filter: blur(1px);
+}
+
+.bear { width: 168px; height: 200px; }
+.bear-svg { width: 100%; height: 100%; display: block; }
+
+/* ===== 곰돌이 SVG 파츠 색상 (공통) ===== */
+.bear-shadow { fill: rgba(80, 110, 180, 0.12); }
+.bear-suit { fill: var(--purple); }
+.bear-belly { fill: var(--white); }
+.bear-belt { fill: var(--purple-dark); }
+.bear-buckle-outer { fill: var(--gold); }
+.bear-buckle-inner { fill: var(--purple-dark); }
+.bear-ear, .bear-head { fill: var(--white); stroke: #eef3fc; stroke-width: 1.5; }
+.bear-ear-inner { fill: var(--pink); opacity: 0.75; }
+.bear-eye, .bear-eye-happy, .bear-mouth, .bear-mouth-sad, .bear-brow { stroke: #2a2a3a; }
+.bear-eye { fill: #2a2a3a; }
+.bear-eye-happy { fill: none; stroke-width: 4; stroke-linecap: round; }
+.bear-cheek { fill: var(--pink); opacity: 0.8; }
+.bear-mouth { fill: none; stroke-width: 4; stroke-linecap: round; }
+.bear-mouth-sad { fill: none; stroke-width: 4; stroke-linecap: round; }
+.bear-mouth-open { fill: #e2566f; }
+.bear-tongue { fill: #ff8aa0; }
+.bear-brow { stroke-width: 4; stroke-linecap: round; }
+.bear-tear { fill: var(--blue-light); }
+.bear-arm, .bear-hand { fill: var(--purple); }
+.bear-hand { fill: var(--white); }
+.bear-card { fill: var(--blue); stroke: var(--white); stroke-width: 3; }
+.bear-card-text { fill: var(--white); font-family: 'Jua', sans-serif; font-size: 22px; }
+
+/* 자세/표정 그룹 토글: 기본은 모두 숨김, 부모 클래스에 따라 노출 */
+.bear-svg .v-idle,
+.bear-svg .v-cheer,
+.bear-svg .v-sad { display: none; }
+
+.bear--idle .v-idle { display: inline; }
+.bear--cheer .v-cheer { display: inline; }
+.bear--sad .v-sad { display: inline; }
+
+.bear--small { width: 96px; height: 114px; }
+
+/* 시작화면 곰돌이는 살짝살짝 위아래로 움직이는 인사 모션 */
+#bear-start { animation: bear-bob 2.6s ease-in-out infinite; }
+@keyframes bear-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-2deg); }
+}
+
+/* 버튼 영역 */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.btn {
+  border: none;
+  border-radius: 50px;
+  padding: 16px 18px;
+  font-family: 'Jua', sans-serif;
+  font-size: 16px;
+  text-align: center;
+}
+
+.btn-solid {
+  background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%);
+  color: var(--white);
+  box-shadow: 0 6px 14px rgba(31, 86, 196, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-solid:active { transform: translateY(2px); box-shadow: 0 3px 8px rgba(31, 86, 196, 0.3); }
+
+.btn-outline {
+  background: var(--white);
+  color: var(--blue-dark);
+  border: 2px solid var(--blue-light);
+  box-shadow: 0 4px 10px rgba(60,96,170,0.12);
+  transition: transform 0.12s ease;
+}
+.btn-outline:active { transform: translateY(2px); }
+
+/* 시작화면 하단처럼 가로로 나란히 배치되는 버튼에만 동일 너비로 분배 */
+.btn-row .btn { flex: 1; }
+
+.btn-block { width: 100%; display: block; }
+
+.btn-text {
+  background: none;
+  color: var(--blue-dark);
+  text-decoration: underline;
+  padding: 10px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.copyright {
+  margin-top: 14px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: #6f86b8;
+  text-align: center;
+}
+
+/* ==========================================================
+   4. 화면 2. 게임 방법 모달
+   ========================================================== */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 38, 72, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease;
+  padding: 24px;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 320px;
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  padding: 26px 24px 24px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(20, 38, 72, 0.3);
+  transform: translateY(16px) scale(0.96);
+  transition: transform 0.3s ease;
+}
+
+.modal-overlay.show .modal-box {
+  transform: translateY(0) scale(1);
+}
+
+.modal-title {
+  font-family: 'Black Han Sans', sans-serif;
+  color: var(--blue-dark);
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+
+.modal-icon { display: flex; justify-content: center; margin: 6px 0; }
+
+.modal-desc {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--navy-text);
+  margin: 8px 0 20px;
+}
+
+/* ==========================================================
+   5. 화면 3. 게임 플레이
+   ========================================================== */
+.game-header {
+  width: 100%;
+  margin-top: 34px;
+  text-align: center;
+}
+
+.game-guide {
+  font-size: 15px;
+  color: var(--blue-dark);
+  margin: 0 0 14px;
+}
+
+.timer-wrap {
+  width: 100%;
+  height: 16px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 2px var(--card-line);
+}
+
+.timer-bar {
+  height: 100%;
+  width: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--blue-light), var(--blue));
+  transition: width 1s linear, background 0.4s ease;
+}
+
+.timer-bar.is-warning { background: linear-gradient(90deg, #ffc66b, var(--orange)); }
+.timer-bar.is-danger { background: linear-gradient(90deg, #ff8d8d, var(--danger)); }
+
+.timer-text {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #5a73a8;
+}
+
+/* 카드 그리드: 그림 3 + 단어 3, 2열 x 3행 */
+.card-grid {
+  width: 100%;
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--white);
+  border: 2px solid var(--card-line);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 14px rgba(60,96,170,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.4s ease;
+}
+
+.card svg { width: 56%; height: 56%; }
+
+.card-word {
+  font-family: 'Black Han Sans', sans-serif;
+  font-size: 22px;
+  color: var(--blue-dark);
+}
+
+.card.is-selected {
+  border-color: var(--blue);
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 10px 18px rgba(59,122,232,0.28);
+}
+
+.card.is-wrong {
+  animation: card-shake 0.4s ease;
+  border-color: var(--danger);
+}
+
+@keyframes card-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.card.is-matched {
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* ==========================================================
+   6. 화면 4 / 5. 결과 화면 (성공 / 실패)
+   ========================================================== */
+.result-wrap {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.result-title {
+  font-family: 'Black Han Sans', sans-serif;
+  font-size: 25px;
+  margin: 0 0 18px;
+  line-height: 1.4;
+}
+
+.result-title--success { color: var(--blue-dark); }
+.result-title--fail { color: #4c5e8a; }
+
+.result-stage {
+  position: relative;
+  width: 220px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+#bear-success { animation: bear-cheer-jump 1.1s ease-in-out infinite; }
+@keyframes bear-cheer-jump {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-12px) rotate(2deg); }
+}
+
+#bear-fail { animation: bear-sad-sway 3s ease-in-out infinite; }
+@keyframes bear-sad-sway {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(3px) rotate(1.5deg); }
+}
+
+.yaho-bubble {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  background: var(--white);
+  color: var(--orange);
+  font-family: 'Black Han Sans', sans-serif;
+  font-size: 16px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+  animation: yaho-pop 1.1s ease-in-out infinite;
+}
+
+@keyframes yaho-pop {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50% { transform: scale(1.12) rotate(2deg); }
+}
+
+/* 성공화면 별 파티클: 곰돌이 주변을 둥둥 떠다님 */
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particles .star {
+  position: absolute;
+  color: var(--gold);
+  font-size: 20px;
+  opacity: 0;
+  animation: star-fly 2.4s ease-in-out infinite;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.particles .star:nth-child(1) { top: 12%; left: 4%;  animation-delay: 0s; }
+.particles .star:nth-child(2) { top: 30%; left: 84%; animation-delay: 0.3s; font-size: 16px; }
+.particles .star:nth-child(3) { top: 70%; left: 0%;  animation-delay: 0.6s; font-size: 14px; }
+.particles .star:nth-child(4) { top: 80%; left: 78%; animation-delay: 0.9s; }
+.particles .star:nth-child(5) { top: 4%;  left: 55%; animation-delay: 1.2s; font-size: 14px; }
+.particles .star:nth-child(6) { top: 55%; left: 92%; animation-delay: 1.5s; font-size: 18px; }
+
+@keyframes star-fly {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.6) rotate(0deg); }
+  30%  { opacity: 1; transform: translateY(-8px) scale(1) rotate(40deg); }
+  70%  { opacity: 1; transform: translateY(-22px) scale(1) rotate(120deg); }
+  100% { opacity: 0; transform: translateY(-34px) scale(0.6) rotate(180deg); }
+}
+
+/* ==========================================================
+   7. 반응형 보정 (작은 화면)
+   ========================================================== */
+@media (max-height: 700px) {
+  .bear-orb { width: 190px; height: 190px; }
+  .bear { width: 140px; height: 168px; }
+  .game-title { font-size: 26px; }
+  .game-header { margin-top: 20px; }
+  .card-grid { margin-top: 16px; gap: 10px; }
+}

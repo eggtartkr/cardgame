@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>읽쓰 실력 확인해볼까?</title>
+
+  <!-- 귀엽고 두꺼운 느낌의 한글 웹폰트 (타이틀용 / 본문용) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========================================================= -->
+  <!-- 전체를 감싸는 휴대폰 화면 프레임 (모바일 카드형 레이아웃)        -->
+  <!-- ========================================================= -->
+  <div id="app">
+
+    <!-- 뒤로가기 버튼 (디자인 요소, 우측 상단 고정) -->
+    <button id="btn-back" class="btn-back" aria-label="뒤로가기" type="button">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+        <path d="M14 6L8 12L14 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <!-- 배경에 흩뿌려진 곰돌이/하트/튤립 패턴 (CSS 배경으로 처리, 장식용) -->
+    <div class="bg-pattern" aria-hidden="true"></div>
+
+    <!-- ============================ -->
+    <!-- 화면 1. 메인 표지 (시작화면)      -->
+    <!-- ============================ -->
+    <section id="screen-start" class="screen active">
+
+      <div class="title-wrap">
+        <span class="sparkle sparkle-1">✦</span>
+        <h1 class="game-title">
+          <span class="t-blue">읽쓰 실력</span><br>
+          <span class="t-orange">확인</span><span class="t-blue">해볼까?</span>
+        </h1>
+      </div>
+
+      <!-- 캐릭터 + 떠다니는 키워드 버블 영역 -->
+      <div class="stage">
+        <!-- 떠다니는 능력치 버블 3종 -->
+        <button class="bubble bubble-float bubble-1" type="button" data-info="문해력">문해력</button>
+        <button class="bubble bubble-float bubble-2" type="button" data-info="어휘">어휘</button>
+        <button class="bubble bubble-float bubble-3" type="button" data-info="추론">추론</button>
+
+        <!-- 우주인 곰돌이 캐릭터 (기본 / 인사 자세) -->
+        <div class="bear-orb">
+          <span class="orb-shine"></span>
+          <!-- 곰돌이 SVG는 script.js의 renderAllBears()가 공통 템플릿을 주입합니다 -->
+        <div id="bear-start" class="bear bear--idle"></div>
+        </div>
+      </div>
+
+      <!-- 하단 버튼 영역 -->
+      <div class="btn-row">
+        <button id="btn-howto" class="btn btn-outline" type="button">게임 방법</button>
+        <button id="btn-start" class="btn btn-solid" type="button">게임 시작</button>
+      </div>
+
+      <p class="copyright">Copyright 2026. jinijini All rights reserved.</p>
+    </section>
+
+    <!-- ============================ -->
+    <!-- 화면 2. 게임 방법 모달 (팝업)     -->
+    <!-- ============================ -->
+    <div id="modal-info" class="modal-overlay">
+      <div class="modal-box">
+        <h2 class="modal-title">게임 방법</h2>
+        <div class="modal-icon" aria-hidden="true">
+          <div class="bear bear--idle bear--small"></div>
+        </div>
+        <p class="modal-desc">
+          그림 카드 3개와 단어 카드 3개가 나타납니다.<br>
+          서로 어울리는 그림과 단어 카드를<br>
+          하나씩 클릭하여 짝을 맞춰 보세요!<br><br>
+          제한 시간 내에 모든 짝을 맞추면 성공합니다.
+        </p>
+        <button id="btn-modal-close" class="btn btn-solid btn-block" type="button">닫기</button>
+      </div>
+    </div>
+
+    <!-- ============================ -->
+    <!-- 화면 3. 게임 플레이 화면         -->
+    <!-- ============================ -->
+    <section id="screen-game" class="screen">
+
+      <div class="game-header">
+        <p class="game-guide">어울리는 그림과 단어를 짝지어 보세요!</p>
+        <!-- 제한시간 타이머 (CSS Progress Bar) -->
+        <div class="timer-wrap">
+          <div id="timer-bar" class="timer-bar"></div>
+        </div>
+        <span id="timer-text" class="timer-text">30</span>
+      </div>
+
+      <!-- 6개 카드가 들어갈 그리드 (그림 3 + 단어 3, JS가 섞어서 채움) -->
+      <div id="card-grid" class="card-grid"></div>
+
+    </section>
+
+    <!-- ============================ -->
+    <!-- 화면 4. 성공 결과 화면           -->
+    <!-- ============================ -->
+    <section id="screen-success" class="screen">
+      <div class="result-wrap">
+        <h2 class="result-title result-title--success">너는 문해력 천재구나?!</h2>
+
+        <div class="result-stage">
+          <!-- 별 파티클 (CSS 애니메이션으로 둥둥 떠다님) -->
+          <div class="particles" aria-hidden="true">
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+          </div>
+          <div id="bear-success" class="bear bear--cheer"></div>
+          <span class="yaho-bubble">야호!</span>
+        </div>
+
+        <a id="btn-goto-site" class="btn btn-solid btn-block" href="https://www.example.com" target="_blank" rel="noopener noreferrer">
+          읽쓰문해력 사이트 바로가기
+        </a>
+        <button id="btn-success-retry" class="btn btn-text" type="button">다시 도전하기</button>
+      </div>
+    </section>
+
+    <!-- ============================ -->
+    <!-- 화면 5. 실패 결과 화면           -->
+    <!-- ============================ -->
+    <section id="screen-fail" class="screen">
+      <div class="result-wrap">
+        <h2 class="result-title result-title--fail">아쉽다! 다시 한번 도전하자..</h2>
+
+        <div class="result-stage">
+          <div id="bear-fail" class="bear bear--sad"></div>
+        </div>
+
+        <button id="btn-retry" class="btn btn-solid btn-block" type="button">다시하기</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
